@@ -1,10 +1,10 @@
 from dotenv import load_dotenv
 load_dotenv()
 
-from langchain_community.document_loaders import PyPDFLoader,PyPDFDirectoryLoader
+from langchain_community.document_loaders import PyPDFDirectoryLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_ollama import OllamaEmbeddings
-from langchain_groq import ChatGroq
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_community.vectorstores import InMemoryVectorStore
 from langchain.agents import create_agent
 from langchain.tools import tool
@@ -146,7 +146,7 @@ def process_documents(path):
 
 
     # 3- Embadding
-    embeddings = OllamaEmbeddings(model = 'nomic-embed-text')
+    embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
 
 
     # 4- Vector db
@@ -157,7 +157,7 @@ def process_documents(path):
 
 
     # 5 agent = tool + llm + prompt
-    model = ChatGroq(model = 'openai/gpt-oss-20b')
+    model = ChatGoogleGenerativeAI(model = 'gemini-3.5-flash-lite')
 
 
     @tool
@@ -265,7 +265,7 @@ if st.session_state.docs_uploaded and st.session_state.agent :
                 {'messages' : [{'role': 'user', 'content': query}]},
                 {'configurable': {'thread_id': st.session_state.thread_id}}
             )
-        answer = response['messages'][-1].content
+        answer = response['messages'][-1].content[0]['text']
         st.session_state.messages.append({'role': 'ai', 'content':answer})
         st.chat_message('ai').markdown(answer)
     with st.container(key="bottom_bar"):
